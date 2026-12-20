@@ -7,6 +7,7 @@ import {
   Clock3,
   FileText,
   Keyboard,
+  Layers,
   LoaderCircle,
   Mic,
   RotateCcw,
@@ -20,6 +21,8 @@ import {
 import { DeviceBar, Preview, Stepper } from './Studio'
 import { deviceError, stopDevices } from './media'
 import {
+  ALL_RANDOM,
+  BANK_SIZE,
   chapters,
   generalSets,
   MAX_TAKES,
@@ -150,7 +153,8 @@ export function Setup({ options, change, start }: Props) {
     handedOff.current = true
     start(stream, stream.getVideoTracks().length ? 'video' : 'audio', automatic)
   }
-  const variant = options.set !== 0
+  const allRandom = options.set === ALL_RANDOM
+  const variant = options.set !== 0 && !allRandom
   const automatic = !!status?.codex && options.auto
   const message =
     error ||
@@ -239,16 +243,23 @@ export function Setup({ options, change, start }: Props) {
         <section className="card controls">
           <div className="config-title">
             <h2>연습 설정</h2>
-            <span>총 {QUESTION_COUNT}문항</span>
+            <span aria-live="polite">
+              {allRandom ? `기출·변형 ${BANK_SIZE}개 중 ` : '총 '}
+              {QUESTION_COUNT}문항
+            </span>
           </div>
           <div className="choices" role="group" aria-label="문제 유형">
-            <button aria-pressed={!variant} onClick={() => parts({ set: 0 })}>
+            <button aria-pressed={options.set === 0} onClick={() => parts({ set: 0 })}>
               <FileText />
               작년 기출
             </button>
-            <button aria-pressed={variant} onClick={() => parts({ set: options.set || MIXED })}>
-              <Shuffle />
+            <button aria-pressed={variant} onClick={() => parts({ set: variant ? options.set : MIXED })}>
+              <Layers />
               변형 문제
+            </button>
+            <button aria-pressed={allRandom} onClick={() => parts({ set: ALL_RANDOM })}>
+              <Shuffle />
+              전체 랜덤
             </button>
           </div>
           {variant && (

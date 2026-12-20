@@ -615,17 +615,18 @@ main.wrap {
 }
 .choices {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 11px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
   margin: 22px 0 10px;
 }
 .choices button {
-  min-height: 54px;
+  flex-direction: column;
+  min-height: 68px;
   border: 1px solid #dce2ed;
-  font-size: 16px;
+  font-size: 15px;
   color: #5c6780;
   border-radius: 12px;
-  gap: 8px;
+  gap: 5px;
 }
 .choices button:hover,
 .secondary:hover {
@@ -1688,7 +1689,8 @@ details[open] > summary > svg {
     margin: 16px 0 8px;
   }
   .choices button {
-    min-height: 48px;
+    min-height: 61px;
+    gap: 3px;
   }
   .options {
     gap: 4px;

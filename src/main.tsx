@@ -13,8 +13,8 @@ import {
 import {
   avg,
   historyList,
+  isRandomSet,
   MAX_TAKES,
-  MIXED,
   questionsFor,
   sets,
   setTitle,
@@ -278,7 +278,7 @@ function App() {
             save={() => updateHistory([report, ...archive])}
             close={() => leave()}
             again={() => {
-              if (options.set !== MIXED) change({ ...options, set: (options.set + 1) % sets.length })
+              if (!isRandomSet(options.set)) change({ ...options, set: (options.set + 1) % sets.length })
               leave()
             }}
           />

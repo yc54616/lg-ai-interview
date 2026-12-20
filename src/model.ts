@@ -2,24 +2,36 @@ import sets from '../questions.json'
 
 export { sets }
 export type Question = (typeof sets)[number]['questions'][number]
-// Saved reports use the original array indices. Keep the random draw outside that range.
+// Saved reports use the original array indices. Keep random modes outside that range.
 export const MIXED = -1
+export const ALL_RANDOM = -2
+export const isRandomSet = (index: number) => index === MIXED || index === ALL_RANDOM
 export const QUESTION_COUNT = sets[0].questions.length
+const allQuestions = sets.flatMap<Question>((s) => s.questions)
+export const BANK_SIZE = allQuestions.length
 const variants = sets.map((set, index) => ({ ...set, index })).slice(1)
 export const chapters = variants.filter((s) => 'section' in s.questions[0])
 export const generalSets = variants.filter((s) => !('section' in s.questions[0]))
 
 export function setTitle(index: number) {
+  if (index === ALL_RANDOM) return '전체 랜덤 · 기출과 변형'
   return index === MIXED ? `전공 종합 · 무작위 ${QUESTION_COUNT}문항` : sets[index].title
 }
 
+function draw<T>(items: readonly T[]): T[] {
+  const pool = [...items]
+  return Array.from(
+    { length: QUESTION_COUNT },
+    () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0],
+  )
+}
+
 export function questionsFor(index: number): Question[] {
-  if (index !== MIXED) return sets[index].questions
-  const pool = [...chapters]
-  return Array.from({ length: QUESTION_COUNT }, () => {
-    const [chapter] = pool.splice(Math.floor(Math.random() * pool.length), 1)
-    return chapter.questions[Math.floor(Math.random() * chapter.questions.length)]
-  })
+  if (index === ALL_RANDOM) return draw(allQuestions)
+  if (index === MIXED) {
+    return draw(chapters).map(({ questions }) => questions[Math.floor(Math.random() * questions.length)])
+  }
+  return sets[index].questions
 }
 
 export type Mode = 'video' | 'audio' | 'text'

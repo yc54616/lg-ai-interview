@@ -18,10 +18,10 @@ import {
 } from 'lucide-react'
 import {
   MAX_TAKES,
-  MIXED,
   avg,
   dimensions,
   evaluate,
+  isRandomSet,
   setTitle,
   time,
   total,
@@ -463,7 +463,7 @@ export function Summary({
         )}
         {again && (
           <button className="secondary" onClick={again}>
-            {set === MIXED ? '다시 섞어 연습' : '다음 세트 연습'}
+            {isRandomSet(set) ? '다시 섞어 연습' : '다음 세트 연습'}
           </button>
         )}
         <button className="primary" onClick={close}>
