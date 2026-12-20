@@ -695,7 +695,8 @@ main.wrap {
   width: 100%;
 }
 .set-select select {
-  padding: 10px 16px;
+  padding: 10px 36px 10px 16px;
+  text-overflow: ellipsis;
 }
 .ai-config {
   border-top: 1px solid #e5e9f1;
@@ -1228,6 +1229,9 @@ audio.replay {
 .guide {
   border-top: 1px solid var(--line);
   padding-top: 16px;
+}
+.score-area + .guide {
+  margin-top: 20px;
 }
 .guide p {
   font-size: 15px;

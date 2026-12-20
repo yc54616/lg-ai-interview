@@ -66,12 +66,26 @@ class InterviewTests(unittest.TestCase):
         self.assertEqual(codex_status(), "unavailable")
 
     def test_sets_match_audio(self):
-        self.assertEqual([len(s["questions"]) for s in SETS], [5] * 5)
-        self.assertEqual(len(QUESTIONS), 25)
+        self.assertEqual([len(s["questions"]) for s in SETS], [5] * 15)
+        self.assertEqual(len(QUESTIONS), 75)
+        self.assertEqual(len({q["text"] for q in QUESTIONS.values()}), 75)
+        audio = ROOT / "public/questions"
+        self.assertEqual({mp3.stem for mp3 in audio.glob("*.mp3")}, set(QUESTIONS))
         for k in QUESTIONS:
-            self.assertGreater(
-                (ROOT / "public/questions" / (k + ".mp3")).stat().st_size, 1500
+            self.assertGreater((audio / (k + ".mp3")).stat().st_size, 1500)
+
+    def test_chapters_follow_existing_sets(self):
+        # Browser history stores the set index. Existing sets must stay in order.
+        for group, prefix in zip(SETS[:5], ["past", "a", "b", "c", "d"]):
+            self.assertEqual(
+                [q["id"] for q in group["questions"]],
+                [f"{prefix}-{n}" for n in range(1, 6)],
             )
+        for chapter, group in enumerate(SETS[5:], 1):
+            self.assertTrue(group["title"].startswith(f"{chapter}장"))
+            for q in group["questions"]:
+                self.assertRegex(q["section"], rf"^{chapter}\.\d+$")
+                self.assertTrue(q["guide"].strip() and q["label"].strip())
 
     def test_refuses_cross_site_requests(self):
         for headers in (
@@ -136,14 +150,16 @@ class InterviewTests(unittest.TestCase):
         with patch(
             "server.evaluate", new_callable=AsyncMock, return_value=Feedback(**VALID)
         ) as grade:
-            r = self.client.post(
-                "/api/evaluate",
-                headers=HEADERS,
-                json={"question_id": "past-1", "answer": "제 답변입니다."},
-            )
-            self.assertEqual(r.status_code, 200)
-            self.assertEqual(r.json(), VALID)
-            grade.assert_awaited_once_with(QUESTIONS["past-1"], "제 답변입니다.")
+            for question_id in ("past-1", "ch01-2", "ch10-5"):
+                grade.reset_mock()
+                r = self.client.post(
+                    "/api/evaluate",
+                    headers=HEADERS,
+                    json={"question_id": question_id, "answer": "제 답변입니다."},
+                )
+                self.assertEqual(r.status_code, 200)
+                self.assertEqual(r.json(), VALID)
+                grade.assert_awaited_once_with(QUESTIONS[question_id], "제 답변입니다.")
 
     def test_graceful_failure(self):
         with patch(

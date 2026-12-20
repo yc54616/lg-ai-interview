@@ -14,7 +14,10 @@ import {
   avg,
   historyList,
   MAX_TAKES,
+  MIXED,
+  questionsFor,
   sets,
+  setTitle,
   storeHistory,
   type Item,
   type Mode,
@@ -100,7 +103,7 @@ function App() {
   const [archive, setArchive] = useState<Report[]>(historyList)
   const stream = useRef<MediaStream | null>(null)
   const clips = useRef(new Set<string>())
-  const questions = sets[options.set].questions
+  const [questions, setQuestions] = useState(() => questionsFor(0))
   const index = results.length
   const active = page === 'live' || page === 'review'
   const canRetry = mode === 'text' || !!stream.current?.getTracks().every((t) => t.readyState === 'live')
@@ -131,6 +134,7 @@ function App() {
     go(p)
   }
   function start(connected: MediaStream | null, m: Mode, auto: boolean) {
+    setQuestions(questionsFor(options.set))
     setAutoGrade(auto)
     stream.current = connected
     setMode(m)
@@ -222,7 +226,7 @@ function App() {
               <span>이용 안내</span>
             </button>
           ) : (
-            <span className="fine-label">{sets[options.set].title}</span>
+            <span className="fine-label">{setTitle(options.set)}</span>
           )}
         </div>
       </header>
@@ -274,7 +278,7 @@ function App() {
             save={() => updateHistory([report, ...archive])}
             close={() => leave()}
             again={() => {
-              change({ ...options, set: (options.set + 1) % sets.length })
+              if (options.set !== MIXED) change({ ...options, set: (options.set + 1) % sets.length })
               leave()
             }}
           />
@@ -297,7 +301,7 @@ function App() {
                   <button onClick={() => setReport(r)}>
                     <CalendarDays />
                     <span>
-                      <b>{sets[r.set].title}</b>
+                      <b>{setTitle(r.set)}</b>
                       <small>{new Date(r.at).toLocaleString('ko-KR')}</small>
                     </span>
                     <strong>{avg(r.results) === null ? '미평가' : avg(r.results) + '점'}</strong>

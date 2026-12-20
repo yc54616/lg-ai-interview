@@ -19,7 +19,17 @@ import {
 } from 'lucide-react'
 import { DeviceBar, Preview, Stepper } from './Studio'
 import { deviceError, stopDevices } from './media'
-import { MAX_TAKES, PREP, sets, type Mode, type Options } from './model'
+import {
+  chapters,
+  generalSets,
+  MAX_TAKES,
+  MIXED,
+  PREP,
+  QUESTION_COUNT,
+  setTitle,
+  type Mode,
+  type Options,
+} from './model'
 
 type Props = {
   options: Options
@@ -140,7 +150,7 @@ export function Setup({ options, change, start }: Props) {
     handedOff.current = true
     start(stream, stream.getVideoTracks().length ? 'video' : 'audio', automatic)
   }
-  const variant = options.set > 0
+  const variant = options.set !== 0
   const automatic = !!status?.codex && options.auto
   const message =
     error ||
@@ -229,14 +239,14 @@ export function Setup({ options, change, start }: Props) {
         <section className="card controls">
           <div className="config-title">
             <h2>연습 설정</h2>
-            <span>총 {sets[options.set].questions.length}문항</span>
+            <span>총 {QUESTION_COUNT}문항</span>
           </div>
           <div className="choices" role="group" aria-label="문제 유형">
             <button aria-pressed={!variant} onClick={() => parts({ set: 0 })}>
               <FileText />
               작년 기출
             </button>
-            <button aria-pressed={variant} onClick={() => parts({ set: options.set || 1 })}>
+            <button aria-pressed={variant} onClick={() => parts({ set: options.set || MIXED })}>
               <Shuffle />
               변형 문제
             </button>
@@ -248,11 +258,21 @@ export function Setup({ options, change, start }: Props) {
                 value={options.set}
                 onChange={(e) => parts({ set: Number(e.target.value) })}
               >
-                {sets.slice(1).map((s, i) => (
-                  <option key={s.title} value={i + 1}>
-                    {s.title}
-                  </option>
-                ))}
+                <option value={MIXED}>{setTitle(MIXED)}</option>
+                <optgroup label="전공 개념서 · 단원별 연습">
+                  {chapters.map((s) => (
+                    <option key={s.index} value={s.index}>
+                      {s.title}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="기출 응용과 실무">
+                  {generalSets.map((s) => (
+                    <option key={s.index} value={s.index}>
+                      {s.title}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
               <ChevronDown />
             </label>

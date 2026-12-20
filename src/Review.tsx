@@ -18,10 +18,11 @@ import {
 } from 'lucide-react'
 import {
   MAX_TAKES,
+  MIXED,
   avg,
   dimensions,
   evaluate,
-  sets,
+  setTitle,
   time,
   total,
   transcribe,
@@ -39,6 +40,20 @@ function Recording({ take }: { take: Take }) {
     <video key={take.url} src={take.url} controls playsInline className="replay" />
   ) : (
     <audio className="replay" key={take.url} src={take.url} controls />
+  )
+}
+
+function StudyGuide({ question, expanded = false }: { question: Question; expanded?: boolean }) {
+  return (
+    <details className="guide" open={expanded}>
+      <summary>
+        <span>복습 포인트{'section' in question && ` · 개념서 ${question.section}절`}</span>
+        <ChevronDown size={17} />
+      </summary>
+      <p>
+        <b>{question.label}</b> · {question.guide}
+      </p>
+    </details>
   )
 }
 
@@ -314,15 +329,9 @@ export function Review({
                   AI 평가 요청
                 </button>
               </div>
-              <details className="guide">
-                <summary>
-                  복습 포인트
-                  <ChevronDown size={17} />
-                </summary>
-                <p>{question.guide}</p>
-              </details>
             </>
           )}
+          {!pending && <StudyGuide question={question} />}
         </section>
       </div>
       <div className="review-actions">
@@ -373,14 +382,12 @@ function ReportItem({ item, num }: { item: Item; num: number }) {
           </h4>
           <p>{take.text || '텍스트 없음'}</p>
         </div>
-        {take.feedback ? (
-          <Score feedback={take.feedback} baseline={current === 1 ? takes[0].feedback : undefined} />
-        ) : (
-          <div>
-            <h4>복습 포인트</h4>
-            <p>{question.guide}</p>
-          </div>
-        )}
+        <div>
+          {take.feedback && (
+            <Score feedback={take.feedback} baseline={current === 1 ? takes[0].feedback : undefined} />
+          )}
+          <StudyGuide question={question} expanded={!take.feedback} />
+        </div>
       </div>
     </details>
   )
@@ -430,7 +437,7 @@ export function Summary({
         </div>
       </div>
       <div className="between report-top">
-        <h2>{sets[set].title}</h2>
+        <h2>{setTitle(set)}</h2>
         <span className="small-time">
           <Calendar size={16} />
           {new Date(report.at).toLocaleString('ko-KR')}
@@ -456,7 +463,7 @@ export function Summary({
         )}
         {again && (
           <button className="secondary" onClick={again}>
-            다음 세트 연습
+            {set === MIXED ? '다시 섞어 연습' : '다음 세트 연습'}
           </button>
         )}
         <button className="primary" onClick={close}>
